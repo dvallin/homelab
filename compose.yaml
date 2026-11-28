@@ -19,3 +19,16 @@ services:
       - ./homeassistant/dashboards:/config/dashboards:ro
 
       - /etc/localtime:/etc/localtime:ro
+
+  jellyfin:
+    image: jellyfin/jellyfin:10
+    container_name: jellyfin
+    restart: unless-stopped
+    ports:
+      - "8096:8096"
+    volumes:
+      - ./jellyfin/config:/config
+      - ./jellyfin/cache:/cache
+      - /mnt/storage/media:/media:ro
+    devices:
+      - /dev/dri:/dev/dri
