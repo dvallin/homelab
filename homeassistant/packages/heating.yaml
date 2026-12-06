@@ -1,0 +1,163 @@
+# Heating control for Shelly Pro 4PM and ZHA temperature sensors.
+# Important: the entity IDs below must match the IDs assigned in Home Assistant.
+# Outputs: 0 kitchen, 1 living, 2 hallway, 3 living.
+# Assumes 230 V normally-closed actuators: relay ON = heat demand.
+
+template:
+  - switch:
+      - name: "FBH Wohnbereich"
+        unique_id: fbh_wohnbereich_gruppe
+        icon: mdi:heating-coil
+        availability: >-
+          {{ has_value('switch.fbh_kueche')
+             and has_value('switch.fbh_wohnzimmer_1')
+             and has_value('switch.fbh_wohnzimmer_2') }}
+        state: >-
+          {{ is_state('switch.fbh_kueche', 'on')
+             and is_state('switch.fbh_wohnzimmer_1', 'on')
+             and is_state('switch.fbh_wohnzimmer_2', 'on') }}
+        turn_on:
+          - action: switch.turn_on
+            target:
+              entity_id:
+                - switch.fbh_kueche
+                - switch.fbh_wohnzimmer_1
+                - switch.fbh_wohnzimmer_2
+        turn_off:
+          - action: switch.turn_off
+            target:
+              entity_id:
+                - switch.fbh_kueche
+                - switch.fbh_wohnzimmer_1
+                - switch.fbh_wohnzimmer_2
+
+climate:
+  - platform: generic_thermostat
+    name: "FBH Wohnbereich"
+    unique_id: fbh_wohnbereich_thermostat
+    heater: switch.fbh_wohnbereich
+    target_sensor: sensor.wohnzimmer_temperature
+    min_temp: 17
+    max_temp: 24
+    target_temp: 21
+    cold_tolerance: 0.2
+    hot_tolerance: 0.1
+    min_cycle_duration:
+      minutes: 20
+    cycle_cooldown:
+      minutes: 20
+    keep_alive:
+      minutes: 15
+    precision: 0.1
+    target_temp_step: 0.5
+    initial_hvac_mode: "off"
+
+  - platform: generic_thermostat
+    name: "FBH Windfang"
+    unique_id: fbh_windfang_thermostat
+    heater: switch.fbh_windfang
+    target_sensor: sensor.windfang_temperature
+    min_temp: 16
+    max_temp: 23
+    target_temp: 19.5
+    cold_tolerance: 0.3
+    hot_tolerance: 0.1
+    min_cycle_duration:
+      minutes: 20
+    cycle_cooldown:
+      minutes: 20
+    keep_alive:
+      minutes: 15
+    precision: 0.1
+    target_temp_step: 0.5
+    initial_hvac_mode: "off"
+
+automation:
+  # This is intentionally OFF until house_automations_enabled is enabled.
+  # First test constant targets for 1-2 days; then enable the schedule.
+  - id: fbh_target_schedule
+    alias: "FBH - Tag- und Nacht-Sollwerte"
+    description: "Small setback only; no hard overnight shutdown."
+    triggers:
+      - trigger: time
+        at: "04:00:00"
+      - trigger: time
+        at: "21:30:00"
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id: input_boolean.house_automations_enabled
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.house_automations_enabled
+        state: "on"
+      - condition: template
+        value_template: >-
+          {{ has_value('sensor.wohnzimmer_temperature')
+             and has_value('sensor.windfang_temperature') }}
+    actions:
+      - action: climate.set_hvac_mode
+        target:
+          entity_id:
+            - climate.fbh_wohnbereich
+            - climate.fbh_windfang
+        data:
+          hvac_mode: heat
+      - action: climate.set_temperature
+        target:
+          entity_id: climate.fbh_wohnbereich
+        data:
+          temperature: >-
+            {{ 21.0 if '04:00' <= now().strftime('%H:%M') < '21:30' else 20.0 }}
+      - action: climate.set_temperature
+        target:
+          entity_id: climate.fbh_windfang
+        data:
+          temperature: >-
+            {{ 19.5 if '04:00' <= now().strftime('%H:%M') < '21:30' else 18.5 }}
+
+  # Sensor unavailable != sensor stale. This only handles unknown/unavailable.
+  # It deliberately does not automatically re-enable the thermostat.
+  - id: fbh_living_sensor_missing
+    alias: "FBH - Wohnbereich Sensorfehler"
+    triggers:
+      - trigger: template
+        value_template: "{{ not has_value('sensor.wohnzimmer_temperature') }}"
+        for: "00:05:00"
+    actions:
+      - action: climate.set_hvac_mode
+        target:
+          entity_id: climate.fbh_wohnbereich
+        data:
+          hvac_mode: "off"
+      - action: switch.turn_off
+        target:
+          entity_id:
+            - switch.fbh_kueche
+            - switch.fbh_wohnzimmer_1
+            - switch.fbh_wohnzimmer_2
+      - action: persistent_notification.create
+        data:
+          title: "FBH: Wohnbereichsensor nicht verfuegbar"
+          message: "Die Heizung im Wohnbereich wurde ausgeschaltet. ZHA-Sensor pruefen und Thermostat manuell wieder aktivieren."
+
+  - id: fbh_hall_sensor_missing
+    alias: "FBH - Windfang Sensorfehler"
+    triggers:
+      - trigger: template
+        value_template: "{{ not has_value('sensor.windfang_temperature') }}"
+        for: "00:05:00"
+    actions:
+      - action: climate.set_hvac_mode
+        target:
+          entity_id: climate.fbh_windfang
+        data:
+          hvac_mode: "off"
+      - action: switch.turn_off
+        target:
+          entity_id: switch.fbh_windfang
+      - action: persistent_notification.create
+        data:
+          title: "FBH: Windfangsensor nicht verfuegbar"
+          message: "Die Heizung im Windfang wurde ausgeschaltet. ZHA-Sensor pruefen und Thermostat manuell wieder aktivieren."

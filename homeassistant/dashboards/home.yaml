@@ -1,50 +1,142 @@
 title: Haus
 
 views:
-  - title: Übersicht
+  - title: Zuhause
     path: overview
     icon: mdi:home
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        title: Wohnen & Heizen
+        cards:
+          - type: tile
+            entity: climate.fbh_wohnbereich
+            name: Kueche & Wohnzimmer
+            icon: mdi:home-thermometer
+            features:
+              - type: target-temperature
+                style: buttons
+              - type: climate-hvac-modes
+                hvac_modes:
+                  - heat
+                  - "off"
+          - type: tile
+            entity: climate.fbh_windfang
+            name: Windfang
+            icon: mdi:thermometer
+            features:
+              - type: target-temperature
+                style: buttons
+              - type: climate-hvac-modes
+                hvac_modes:
+                  - heat
+                  - "off"
+          - type: tile
+            entity: sensor.wohnzimmer_temperature
+            name: Wohnzimmer aktuell
+            icon: mdi:thermometer
+          - type: tile
+            entity: sensor.windfang_temperature
+            name: Windfang aktuell
+            icon: mdi:thermometer
 
-    cards:
-      - type: markdown
-        content: |
-          # Unser Haus
-
-          Zentrale Übersicht für Raumklima,
-          Heizung und Hausautomation.
-
-      - type: entities
-        title: Haussteuerung
-        show_header_toggle: false
-        entities:
-          - entity: input_select.house_mode
+      - type: grid
+        title: Alltag
+        cards:
+          - type: tile
+            entity: vacuum.roborock_s8
+            name: Staubsauger
+            icon: mdi:robot-vacuum
+            features:
+              - type: vacuum-commands
+                commands:
+                  - start_pause
+                  - return_home
+          - type: button
+            name: Filme & Serien
+            icon: mdi:movie-open
+            tap_action:
+              action: url
+              url_path: http://homeserver.fritz.box:8096
+          - type: tile
+            entity: input_select.house_mode
             name: Hausmodus
-          - entity: input_boolean.house_automations_enabled
-            name: Automationen
+            features:
+              - type: select-options
+          - type: tile
+            entity: input_boolean.house_automations_enabled
+            name: Automatische Heizzeiten
+            icon: mdi:clock-check-outline
 
-      - type: markdown
-        title: Geräte
-        content: |
-          {% set vacuums = states.vacuum | list %}
+      - type: grid
+        title: Temperaturverlauf
+        cards:
+          - type: history-graph
+            hours_to_show: 24
+            entities:
+              - entity: sensor.wohnzimmer_temperature
+                name: Wohnzimmer
+              - entity: sensor.windfang_temperature
+                name: Windfang
+          - type: markdown
+            content: >-
+              **Heizplan:** 04:00 bis 21:30 Komfort, danach kleine Absenkung.
 
-          **Roborock**
+              Der Zeitplan wird nur angewendet, wenn
+              **Automatische Heizzeiten** aktiviert sind.
 
-          {% if vacuums %}
-          {% for v in vacuums %}
-          - {{ v.name }}: {{ v.state }}
-          {% endfor %}
-          {% else %}
-          Noch kein Saugroboter gefunden.
-          {% endif %}
+              Bei Fussbodenheizung braucht eine Temperaturaenderung oft Stunden.
 
-          **Weitere Geräte**
+  - title: Technik
+    path: technik
+    icon: mdi:tools
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        title: Shelly Pro 4PM
+        cards:
+          - type: tile
+            entity: switch.fbh_kueche
+            name: "Output 0 - Kueche"
+          - type: tile
+            entity: switch.fbh_wohnzimmer_1
+            name: "Output 1 - Wohnzimmer"
+          - type: tile
+            entity: switch.fbh_windfang
+            name: "Output 2 - Windfang"
+          - type: tile
+            entity: switch.fbh_wohnzimmer_2
+            name: "Output 3 - Wohnzimmer"
+          - type: tile
+            entity: switch.fbh_wohnbereich
+            name: Gruppe Wohnbereich
 
-          FRITZ!Box und Brother lassen sich
-          ergänzen, sobald ihre Entitäts-IDs
-          feststehen.
+      - type: grid
+        title: Weitere Geraete
+        cards:
+          - type: tile
+            entity: media_player.tv_dg
+            name: Panasonic TV DG
+          - type: markdown
+            title: Drucker und Server
+            content: >-
+              **Drucker / Glances:** Die konkreten Entitaets-IDs
+              in *Entwicklerwerkzeuge > Zustaende* nachsehen und hier
+              gezielte Status-Karten ergaenzen.
 
-      - type: entities
-        title: System
-        entities:
-          - entity: sun.sun
-            name: Sonnenstand
+      - type: grid
+        title: Diagnose
+        cards:
+          - type: history-graph
+            title: Temperatur, letzte 48 Stunden
+            hours_to_show: 48
+            entities:
+              - entity: sensor.wohnzimmer_temperature
+              - entity: sensor.windfang_temperature
+          - type: markdown
+            content: >-
+              **Weitere Sensoren:** Waschkeller und Schlafzimmer koennen
+              hier nach der Benennung ihrer Temperatur-Entitaeten
+              ergaenzt werden.
