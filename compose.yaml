@@ -29,6 +29,6 @@ services:
     volumes:
       - ./jellyfin/config:/config
       - ./jellyfin/cache:/cache
-      - /mnt/storage/media:/media:ro
+      - /mnt/storage/media:/media:rw
     devices:
       - /dev/dri:/dev/dri
