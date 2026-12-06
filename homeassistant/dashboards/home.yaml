@@ -79,6 +79,18 @@ views:
                 name: Wohnzimmer
               - entity: sensor.windfang_temperature
                 name: Windfang
+          - type: history-graph
+            title: Heizkreise – letzte 24 Stunden
+            hours_to_show: 24
+            entities:
+              - entity: switch.fbh_kueche
+                name: Küche
+              - entity: switch.fbh_wohnzimmer_1
+                name: Wohnzimmer 1
+              - entity: switch.fbh_wohnzimmer_2
+                name: Wohnzimmer 2
+              - entity: switch.fbh_windfang
+                name: Windfang
           - type: markdown
             content: >-
               **Heizplan:** 04:00 bis 21:30 Komfort, danach kleine Absenkung.
@@ -119,12 +131,26 @@ views:
           - type: tile
             entity: media_player.tv_dg
             name: Panasonic TV DG
-          - type: markdown
-            title: Drucker und Server
-            content: >-
-              **Drucker / Glances:** Die konkreten Entitaets-IDs
-              in *Entwicklerwerkzeuge > Zustaende* nachsehen und hier
-              gezielte Status-Karten ergaenzen.
+          - type: tile
+            entity: sensor.hl_l2350dw
+            name: Brother Drucker
+            icon: mdi:printer
+          - type: tile
+            entity: sensor.homerserver_core_0_temperature
+            name: Homeserver CPU 0
+            icon: mdi:thermometer-chip
+          - type: tile
+            entity: sensor.homerserver_core_1_temperature
+            name: Homeserver CPU 1
+            icon: mdi:thermometer-chip
+          - type: tile
+            entity: sensor.homerserver_disk_free
+            name: Homeserver Speicher frei
+            icon: mdi:harddisk
+          - type: tile
+            entity: sensor.homerserver_mnt_storage_disk_free
+            name: Mount Storage frei
+            icon: mdi:harddisk
 
       - type: grid
         title: Diagnose
@@ -135,8 +161,5 @@ views:
             entities:
               - entity: sensor.wohnzimmer_temperature
               - entity: sensor.windfang_temperature
-          - type: markdown
-            content: >-
-              **Weitere Sensoren:** Waschkeller und Schlafzimmer koennen
-              hier nach der Benennung ihrer Temperatur-Entitaeten
-              ergaenzt werden.
+              - entity: sensor.waschkeller_temperature
+              - entity: sensor.dg_temperature
