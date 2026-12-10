@@ -91,14 +91,6 @@ views:
                 name: Wohnzimmer 2
               - entity: switch.fbh_windfang
                 name: Windfang
-          - type: markdown
-            content: >-
-              **Heizplan:** 04:00 bis 21:30 Komfort, danach kleine Absenkung.
-
-              Der Zeitplan wird nur angewendet, wenn
-              **Automatische Heizzeiten** aktiviert sind.
-
-              Bei Fussbodenheizung braucht eine Temperaturaenderung oft Stunden.
 
   - title: Technik
     path: technik
