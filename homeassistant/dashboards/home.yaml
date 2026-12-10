@@ -128,21 +128,55 @@ views:
             name: Brother Drucker
             icon: mdi:printer
           - type: tile
-            entity: sensor.homerserver_core_0_temperature
+            entity: sensor.homeserver_core_0_temperature
             name: Homeserver CPU 0
             icon: mdi:thermometer-chip
           - type: tile
-            entity: sensor.homerserver_core_1_temperature
+            entity: sensor.homeserver_core_1_temperature
             name: Homeserver CPU 1
             icon: mdi:thermometer-chip
           - type: tile
-            entity: sensor.homerserver_disk_free
+            entity: sensor.homeserver_disk_free
             name: Homeserver Speicher frei
             icon: mdi:harddisk
           - type: tile
-            entity: sensor.homerserver_mnt_storage_disk_free
+            entity: sensor.homeserver_mnt_storage_disk_free
             name: Mount Storage frei
             icon: mdi:harddisk
+
+      - type: grid
+        title: Dienste
+        cards:
+          - type: entities
+            entities:
+              - type: weblink
+                name: Home Assistant
+                url: http://homeserver.fritz.box:8123
+                icon: mdi:home-assistant
+              - type: weblink
+                name: Jellyfin
+                url: http://homeserver.fritz.box:8096
+                icon: mdi:movie-open
+              - type: weblink
+                name: qBittorrent
+                url: http://homeserver.fritz.box:8080
+                icon: mdi:download-network
+              - type: weblink
+                name: Prowlarr
+                url: http://homeserver.fritz.box:9696
+                icon: mdi:radar
+              - type: weblink
+                name: Radarr
+                url: http://homeserver.fritz.box:7878
+                icon: mdi:filmstrip
+              - type: weblink
+                name: Sonarr
+                url: http://homeserver.fritz.box:8989
+                icon: mdi:television-classic
+              - type: weblink
+                name: Bazarr
+                url: http://homeserver.fritz.box:6767
+                icon: mdi:subtitles
 
       - type: grid
         title: Diagnose
